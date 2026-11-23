@@ -69,6 +69,14 @@ linters:
               desc: usecase работает через интерфейсы, а не через драйвер бд
             - pkg: github.com/Masterminds/squirrel
               desc: usecase не строит SQL
+        http:
+          files:
+            - "**/internal/http/**"
+          deny:
+            - pkg: github.com/swokeqq/tripngo.git/internal/repository
+              desc: транспорт не знает про репозиторий
+            - pkg: github.com/swokeqq/tripngo.git/internal/infra
+              desc: транспорт не знает про инфру
 
     # Запрещает обращения через идентификатор с подчёркиванием, поэтому пакеты
     # называем без snake_case: internal/adapter/http, а не internal/adapter/http_server.
