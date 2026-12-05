@@ -6,10 +6,11 @@ import (
 	"testing"
 	"time"
 
+	"go.uber.org/mock/gomock"
+
 	domaintrip "github.com/swokeqq/tripngo.git/internal/domain/trip"
 	"github.com/swokeqq/tripngo.git/internal/model"
 	"github.com/swokeqq/tripngo.git/internal/usecase/trip/create"
-	"go.uber.org/mock/gomock"
 )
 
 var (
@@ -18,14 +19,13 @@ var (
 	startPoint = domaintrip.Coordinates{Latitude: 20, Longitude: 30}
 	endPoint   = domaintrip.Coordinates{Latitude: 19, Longitude: 31}
 	mockInput  = create.Input{
-
 		UserID:     "user_id",
 		DriverID:   "driver_id",
 		StartPoint: startPoint,
 		EndPoint:   endPoint,
 		Price:      550,
 	}
-	historyErr = errors.New("history mock err")
+	errHistory = errors.New("history mock err")
 )
 
 func TestCreate_Success(t *testing.T) {
@@ -79,7 +79,8 @@ func TestCreate_DriverBusy(t *testing.T) {
 	tx.EXPECT().Do(ctx, gomock.Any()).DoAndReturn(
 		func(_ context.Context, run func(context.Context) error) error {
 			return run(txCtx)
-		})
+		},
+	)
 
 	trips.EXPECT().Save(txCtx, gomock.Any()).Return(domaintrip.ErrDriverBusy)
 
@@ -110,14 +111,15 @@ func TestCreate_HistoryErr(t *testing.T) {
 	tx.EXPECT().Do(ctx, gomock.Any()).DoAndReturn(
 		func(_ context.Context, run func(context.Context) error) error {
 			return run(txCtx)
-		})
+		},
+	)
 
 	trips.EXPECT().Save(txCtx, gomock.Any()).Return(nil)
-	history.EXPECT().Add(txCtx, gomock.Any()).Return(historyErr)
+	history.EXPECT().Add(txCtx, gomock.Any()).Return(errHistory)
 
 	uc := create.New(trips, history, tx, func() time.Time { return mockTime }, func() string { return mockID })
 	tr, err := uc.Create(ctx, mockInput)
-	if !errors.Is(err, historyErr) {
+	if !errors.Is(err, errHistory) {
 		t.Errorf("err = %v, want history mock err", err)
 	}
 
