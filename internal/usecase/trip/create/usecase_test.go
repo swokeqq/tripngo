@@ -2,10 +2,12 @@ package create_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
 	domaintrip "github.com/swokeqq/tripngo.git/internal/domain/trip"
+	"github.com/swokeqq/tripngo.git/internal/model"
 	"github.com/swokeqq/tripngo.git/internal/usecase/trip/create"
 	"go.uber.org/mock/gomock"
 )
@@ -23,6 +25,7 @@ var (
 		EndPoint:   endPoint,
 		Price:      550,
 	}
+	historyErr = errors.New("history mock err")
 )
 
 func TestCreate_Success(t *testing.T) {
@@ -41,16 +44,84 @@ func TestCreate_Success(t *testing.T) {
 		},
 	)
 
+	wantHistory := &model.TripStatusHistory{
+		TripID:     mockID,
+		FromStatus: nil,
+		ToStatus:   string(domaintrip.StatusActive),
+		ChangedAt:  mockTime,
+	}
+
+	history.EXPECT().Add(txCtx, gomock.Eq(wantHistory)).Return(nil)
+
 	trips.EXPECT().Save(txCtx, gomock.Any()).Return(nil)
-	history.EXPECT().Add(txCtx, gomock.Any()).Return(nil)
 
 	uc := create.New(trips, history, tx, func() time.Time { return mockTime }, func() string { return mockID })
-	trip, err := uc.Create(ctx, mockInput)
-	if err != nil || trip == nil {
+	tr, err := uc.Create(ctx, mockInput)
+	if err != nil || tr == nil {
 		t.Fatalf("create trip: %v", err)
 	}
 
-	if trip.ID != mockID {
-		t.Errorf("trip_id = %q, want %q", trip.ID, mockID)
+	if tr.ID != mockID {
+		t.Errorf("trip_id = %q, want %q", tr.ID, mockID)
+	}
+}
+
+func TestCreate_DriverBusy(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	trips := NewMocktripRepository(ctrl)
+	history := NewMockhistoryRepository(ctrl)
+	tx := NewMocktxManager(ctrl)
+
+	ctx := context.Background()
+	txCtx, cancel := context.WithCancel(ctx)
+	t.Cleanup(cancel)
+
+	tx.EXPECT().Do(ctx, gomock.Any()).DoAndReturn(
+		func(_ context.Context, run func(context.Context) error) error {
+			return run(txCtx)
+		})
+
+	trips.EXPECT().Save(txCtx, gomock.Any()).Return(domaintrip.ErrDriverBusy)
+
+	uc := create.New(trips, history, tx,
+		func() time.Time { return mockTime },
+		func() string { return mockID },
+	)
+
+	tr, err := uc.Create(ctx, mockInput)
+	if !errors.Is(err, domaintrip.ErrDriverBusy) {
+		t.Errorf("error = %v, want ErrDriverBusy", err)
+	}
+	if tr != nil {
+		t.Errorf("trip = %v, want nil", tr)
+	}
+}
+
+func TestCreate_HistoryErr(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	trips := NewMocktripRepository(ctrl)
+	history := NewMockhistoryRepository(ctrl)
+	tx := NewMocktxManager(ctrl)
+
+	ctx := context.Background()
+	txCtx, cancel := context.WithCancel(ctx)
+	t.Cleanup(cancel)
+
+	tx.EXPECT().Do(ctx, gomock.Any()).DoAndReturn(
+		func(_ context.Context, run func(context.Context) error) error {
+			return run(txCtx)
+		})
+
+	trips.EXPECT().Save(txCtx, gomock.Any()).Return(nil)
+	history.EXPECT().Add(txCtx, gomock.Any()).Return(historyErr)
+
+	uc := create.New(trips, history, tx, func() time.Time { return mockTime }, func() string { return mockID })
+	tr, err := uc.Create(ctx, mockInput)
+	if !errors.Is(err, historyErr) {
+		t.Errorf("err = %v, want history mock err", err)
+	}
+
+	if tr != nil {
+		t.Errorf("trip = %v, want nil", tr)
 	}
 }
