@@ -23,17 +23,17 @@ func TestGetTrip_TripNotFound(t *testing.T) {
 	h := get.New(uc, slog.New(slog.DiscardHandler))
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/trips/"+tripID.String(), nil)
-	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
 
 	uc.EXPECT().GetByID(req.Context(), tripID.String()).Return(nil, domaintrip.ErrTripNotFound)
 
 	h.GetTrip(rec, req, tripID)
+
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("code = %d, error %v", rec.Code, rec.Body.String())
+	}
 	if rec.Header().Get("Content-Type") != "application/problem+json" {
 		t.Errorf("header = %s, want %s", rec.Header().Get("Content-Type"), "application/problem+json")
-	}
-	if rec.Code != http.StatusNotFound {
-		t.Errorf("status = %d, want %d", rec.Code, http.StatusNotFound)
 	}
 
 	var body api.Problem
