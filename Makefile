@@ -4,7 +4,7 @@ MIGRATIONS_DIR ?= ./migrations
 export
 -include .env
 
-.PHONY: run generate migrate migrate-down lint
+.PHONY: run generate migrate migrate-down lint test-integration
 
 run:
 	go run ./cmd/trip-service
@@ -24,3 +24,6 @@ generate:
   	-package api \
   	-o internal/generated/api.gen.go \
  	contracts/openapi/trip-service.openapi.yaml
+
+test-integration:
+	go test -race -count=2 -v -tags=integration ./internal/repository/...
