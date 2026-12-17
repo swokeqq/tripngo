@@ -21,6 +21,7 @@ import (
 	geth "github.com/swokeqq/tripngo.git/internal/http/trip/get"
 	"github.com/swokeqq/tripngo.git/internal/infra/postgres"
 	"github.com/swokeqq/tripngo.git/internal/infra/postgres/transaction"
+	"github.com/swokeqq/tripngo.git/internal/infra/telemetry"
 	triprepo "github.com/swokeqq/tripngo.git/internal/repository/trip"
 	createuc "github.com/swokeqq/tripngo.git/internal/usecase/trip/create"
 	finishuc "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish"
@@ -31,12 +32,27 @@ type Container struct {
 	httpServer *http.Server
 	dbPool     *pgxpool.Pool
 	logger     *slog.Logger
+	telemetry  *telemetry.Telemetry
 }
 
 func New(ctx context.Context, cfg *config.Config, logger *slog.Logger) (*Container, error) {
+	tel, err := telemetry.New(ctx, "dev", cfg.ShutdownTimeout)
+	if err != nil {
+		return nil, fmt.Errorf("initialize telemetry: %w", err)
+	}
+
 	dbPool, err := postgres.NewPool(ctx, cfg.Database)
 	if err != nil {
-		return nil, fmt.Errorf("initializing postgresql pool: %w", err)
+		cleanupCtx, cancel := context.WithTimeout(
+			context.WithoutCancel(ctx),
+			cfg.ShutdownTimeout,
+		)
+		defer cancel()
+
+		return nil, errors.Join(
+			fmt.Errorf("initializing postgresql pool: %w", err),
+			tel.Shutdown(cleanupCtx),
+		)
 	}
 
 	txManager := transaction.NewTxManager(dbPool)
@@ -76,6 +92,7 @@ func New(ctx context.Context, cfg *config.Config, logger *slog.Logger) (*Contain
 		httpServer: srv,
 		dbPool:     dbPool,
 		logger:     logger,
+		telemetry:  tel,
 	}, nil
 }
 
@@ -90,12 +107,17 @@ func (c *Container) Run() error {
 
 func (c *Container) Stop(ctx context.Context) error {
 	c.logger.Info("stopping HTTP server...")
-	err := c.httpServer.Shutdown(ctx)
+	httpErr := c.httpServer.Shutdown(ctx)
 	c.dbPool.Close()
-	if err != nil {
-		return fmt.Errorf("http server shutdown failed: %w", err)
+	c.logger.Info("postgresql pool closed successfully")
+
+	telErr := c.telemetry.Shutdown(ctx)
+	if telErr != nil {
+		telErr = fmt.Errorf("telemetry shutdown: %w", telErr)
+	}
+	if httpErr != nil {
+		httpErr = fmt.Errorf("http server shutdown failed: %w", httpErr)
 	}
 
-	c.logger.Info("postgresql pool closed successfully")
-	return nil
+	return errors.Join(httpErr, telErr)
 }
