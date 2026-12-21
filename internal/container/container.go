@@ -11,9 +11,11 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
 	"github.com/swokeqq/tripngo.git/internal/config"
 	api "github.com/swokeqq/tripngo.git/internal/generated"
+	"github.com/swokeqq/tripngo.git/internal/http/middleware"
 	"github.com/swokeqq/tripngo.git/internal/http/ready"
 	"github.com/swokeqq/tripngo.git/internal/http/server"
 	createh "github.com/swokeqq/tripngo.git/internal/http/trip/create"
@@ -73,6 +75,9 @@ func New(ctx context.Context, cfg *config.Config, logger *slog.Logger) (*Contain
 	apiSrv := server.New(createHandler, getHandler, finishHandler, readyHandler, logger)
 
 	r := chi.NewRouter()
+
+	r.Use(middleware.Tracing(tel.TracerProvider, tel.MeterProvider))
+	r.Use(otelhttp.RouteMiddleware)
 
 	api.HandlerWithOptions(apiSrv, api.ChiServerOptions{
 		BaseRouter:       r,
