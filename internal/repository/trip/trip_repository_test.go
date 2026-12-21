@@ -34,7 +34,7 @@ func setupTestDB(t *testing.T) *pgxpool.Pool {
 		t.Fatalf("load config: %v", err)
 	}
 
-	pool, err := postgres.NewPool(t.Context(), cfg.Database)
+	pool, err := postgres.NewPool(t.Context(), cfg.Database, nil)
 	if err != nil {
 		t.Fatalf("create database pool: %v", err)
 	}

@@ -43,7 +43,9 @@ func New(ctx context.Context, cfg *config.Config, logger *slog.Logger) (*Contain
 		return nil, fmt.Errorf("initialize telemetry: %w", err)
 	}
 
-	dbPool, err := postgres.NewPool(ctx, cfg.Database)
+	dbTracer := postgres.NewTracer(tel.TracerProvider, tel.MeterProvider)
+
+	dbPool, err := postgres.NewPool(ctx, cfg.Database, dbTracer)
 	if err != nil {
 		cleanupCtx, cancel := context.WithTimeout(
 			context.WithoutCancel(ctx),
