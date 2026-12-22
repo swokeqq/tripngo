@@ -116,6 +116,8 @@ func (t *Tracer) TracePrepareStart(ctx context.Context, conn *pgx.Conn, data pgx
 }
 
 func (t *Tracer) TracePrepareEnd(ctx context.Context, conn *pgx.Conn, data pgx.TracePrepareEndData) {
+	setErrorType(ctx, data.Err)
+
 	t.tracerFromContext(ctx).TracePrepareEnd(ctx, conn, data)
 }
 
