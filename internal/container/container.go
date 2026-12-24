@@ -43,6 +43,20 @@ func New(ctx context.Context, cfg *config.Config, logger *slog.Logger) (*Contain
 		return nil, fmt.Errorf("initialize telemetry: %w", err)
 	}
 
+	metricsMiddleware, err := middleware.Metrics(tel.MeterProvider)
+	if err != nil {
+		cleanupCtx, cancel := context.WithTimeout(
+			context.WithoutCancel(ctx),
+			cfg.ShutdownTimeout,
+		)
+		defer cancel()
+
+		return nil, errors.Join(
+			fmt.Errorf("initialize metrics middleware: %w", err),
+			tel.Shutdown(cleanupCtx),
+		)
+	}
+
 	dbTracer := postgres.NewTracer(tel.TracerProvider, tel.MeterProvider)
 
 	dbPool, err := postgres.NewPool(ctx, cfg.Database, dbTracer)
@@ -82,7 +96,7 @@ func New(ctx context.Context, cfg *config.Config, logger *slog.Logger) (*Contain
 	r.Use(otelhttp.RouteMiddleware)
 
 	api.HandlerWithOptions(apiSrv, api.ChiServerOptions{
-		BaseRouter:       r,
+		BaseRouter:       r.With(metricsMiddleware),
 		ErrorHandlerFunc: apiSrv.ParamErrorHandler,
 	})
 
