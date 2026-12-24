@@ -57,6 +57,20 @@ func New(ctx context.Context, cfg *config.Config, logger *slog.Logger) (*Contain
 		)
 	}
 
+	tripMetrics, err := telemetry.NewTripMetrics(tel.MeterProvider)
+	if err != nil {
+		cleanupCtx, cancel := context.WithTimeout(
+			context.WithoutCancel(ctx),
+			cfg.ShutdownTimeout,
+		)
+		defer cancel()
+
+		return nil, errors.Join(
+			fmt.Errorf("initialize trip metrics: %w", err),
+			tel.Shutdown(cleanupCtx),
+		)
+	}
+
 	dbTracer := postgres.NewTracer(tel.TracerProvider, tel.MeterProvider)
 
 	dbPool, err := postgres.NewPool(ctx, cfg.Database, dbTracer)
@@ -79,9 +93,9 @@ func New(ctx context.Context, cfg *config.Config, logger *slog.Logger) (*Contain
 
 	now := func() time.Time { return time.Now().UTC() }
 
-	createUC := createuc.New(trips, history, txManager, now, uuid.NewString)
+	createUC := createuc.New(trips, history, txManager, tripMetrics, now, uuid.NewString)
 	getUC := getuc.New(trips)
-	finishUC := finishuc.New(trips, history, txManager, now)
+	finishUC := finishuc.New(trips, history, txManager, tripMetrics, now)
 
 	createHandler := createh.New(createUC, logger)
 	getHandler := geth.New(getUC, logger)

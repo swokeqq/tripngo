@@ -34,6 +34,8 @@ func TestCreate_Success(t *testing.T) {
 	history := NewMockhistoryRepository(ctrl)
 	tx := NewMocktxManager(ctrl)
 
+	metrics := NewMocktripMetrics(ctrl)
+
 	ctx := context.Background()
 	txCtx, cancel := context.WithCancel(ctx)
 	t.Cleanup(cancel)
@@ -54,8 +56,16 @@ func TestCreate_Success(t *testing.T) {
 	history.EXPECT().Add(txCtx, gomock.Eq(wantHistory)).Return(nil)
 
 	trips.EXPECT().Save(txCtx, gomock.Any()).Return(nil)
+	metrics.EXPECT().TripCreated(ctx).Times(1)
 
-	uc := create.New(trips, history, tx, func() time.Time { return mockTime }, func() string { return mockID })
+	uc := create.New(
+		trips,
+		history,
+		tx,
+		metrics,
+		func() time.Time { return mockTime },
+		func() string { return mockID },
+	)
 	tr, err := uc.Create(ctx, mockInput)
 	if err != nil || tr == nil {
 		t.Fatalf("create trip: %v", err)
@@ -72,6 +82,8 @@ func TestCreate_DriverBusy(t *testing.T) {
 	history := NewMockhistoryRepository(ctrl)
 	tx := NewMocktxManager(ctrl)
 
+	metrics := NewMocktripMetrics(ctrl)
+
 	ctx := context.Background()
 	txCtx, cancel := context.WithCancel(ctx)
 	t.Cleanup(cancel)
@@ -84,7 +96,11 @@ func TestCreate_DriverBusy(t *testing.T) {
 
 	trips.EXPECT().Save(txCtx, gomock.Any()).Return(domaintrip.ErrDriverBusy)
 
-	uc := create.New(trips, history, tx,
+	uc := create.New(
+		trips,
+		history,
+		tx,
+		metrics,
 		func() time.Time { return mockTime },
 		func() string { return mockID },
 	)
@@ -104,6 +120,8 @@ func TestCreate_HistoryErr(t *testing.T) {
 	history := NewMockhistoryRepository(ctrl)
 	tx := NewMocktxManager(ctrl)
 
+	metrics := NewMocktripMetrics(ctrl)
+
 	ctx := context.Background()
 	txCtx, cancel := context.WithCancel(ctx)
 	t.Cleanup(cancel)
@@ -117,7 +135,14 @@ func TestCreate_HistoryErr(t *testing.T) {
 	trips.EXPECT().Save(txCtx, gomock.Any()).Return(nil)
 	history.EXPECT().Add(txCtx, gomock.Any()).Return(errHistory)
 
-	uc := create.New(trips, history, tx, func() time.Time { return mockTime }, func() string { return mockID })
+	uc := create.New(
+		trips,
+		history,
+		tx,
+		metrics,
+		func() time.Time { return mockTime },
+		func() string { return mockID },
+	)
 	tr, err := uc.Create(ctx, mockInput)
 	if !errors.Is(err, errHistory) {
 		t.Errorf("err = %v, want history mock err", err)

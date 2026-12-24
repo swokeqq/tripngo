@@ -33,6 +33,8 @@ func TestFinish_Success(t *testing.T) {
 	history := NewMockhistoryRepository(ctrl)
 	tx := NewMocktxManager(ctrl)
 
+	metrics := NewMocktripMetrics(ctrl)
+
 	ctx := context.Background()
 	txCtx, cancel := context.WithCancel(ctx)
 	t.Cleanup(cancel)
@@ -52,6 +54,7 @@ func TestFinish_Success(t *testing.T) {
 
 	trips.EXPECT().GetByID(txCtx, tripID).Return(tr, nil)
 	trips.EXPECT().Finish(txCtx, gomock.Any()).Return(nil)
+	metrics.EXPECT().TripCompleted(ctx).Times(1)
 
 	wantHistory := &model.TripStatusHistory{
 		TripID:     tripID,
@@ -62,7 +65,13 @@ func TestFinish_Success(t *testing.T) {
 
 	history.EXPECT().Add(txCtx, gomock.Eq(wantHistory)).Return(nil)
 
-	uc := finish.New(trips, history, tx, func() time.Time { return finishTime })
+	uc := finish.New(
+		trips,
+		history,
+		tx,
+		metrics,
+		func() time.Time { return finishTime },
+	)
 
 	got, err := uc.Finish(ctx, tripID)
 	if err != nil || got == nil {
@@ -81,6 +90,8 @@ func TestFinish_AlreadyComplete(t *testing.T) {
 	trips := NewMocktripRepository(ctrl)
 	history := NewMockhistoryRepository(ctrl)
 	tx := NewMocktxManager(ctrl)
+
+	metrics := NewMocktripMetrics(ctrl)
 
 	ctx := context.Background()
 	txCtx, cancel := context.WithCancel(ctx)
@@ -105,7 +116,13 @@ func TestFinish_AlreadyComplete(t *testing.T) {
 
 	trips.EXPECT().GetByID(txCtx, tripID).Return(tr, nil)
 
-	uc := finish.New(trips, history, tx, func() time.Time { return secondFinishTime })
+	uc := finish.New(
+		trips,
+		history,
+		tx,
+		metrics,
+		func() time.Time { return secondFinishTime },
+	)
 	got, err := uc.Finish(ctx, tripID)
 	if !errors.Is(err, domaintrip.ErrTripCompleted) {
 		t.Errorf("err = %v, want ErrTripCompleted", err)

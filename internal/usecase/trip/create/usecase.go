@@ -21,14 +21,15 @@ type Usecase struct {
 	trips   tripRepository
 	history historyRepository
 	tx      txManager
+	metrics tripMetrics
 	now     func() time.Time
 	newID   func() string
 }
 
 func New(trips tripRepository, history historyRepository,
-	tx txManager, now func() time.Time, newID func() string,
+	tx txManager, metrics tripMetrics, now func() time.Time, newID func() string,
 ) *Usecase {
-	return &Usecase{trips: trips, history: history, tx: tx, now: now, newID: newID}
+	return &Usecase{trips: trips, history: history, tx: tx, metrics: metrics, now: now, newID: newID}
 }
 
 func (uc *Usecase) Create(ctx context.Context, in Input) (*trip.Trip, error) {
@@ -53,6 +54,8 @@ func (uc *Usecase) Create(ctx context.Context, in Input) (*trip.Trip, error) {
 	}); err != nil {
 		return nil, err
 	}
+
+	uc.metrics.TripCreated(ctx)
 
 	return t, nil
 }

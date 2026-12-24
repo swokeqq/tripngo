@@ -13,11 +13,18 @@ type Usecase struct {
 	trips   tripRepository
 	history historyRepository
 	tx      txManager
+	metrics tripMetrics
 	now     func() time.Time
 }
 
-func New(trips tripRepository, history historyRepository, tx txManager, now func() time.Time) *Usecase {
-	return &Usecase{trips: trips, history: history, tx: tx, now: now}
+func New(
+	trips tripRepository,
+	history historyRepository,
+	tx txManager,
+	metrics tripMetrics,
+	now func() time.Time,
+) *Usecase {
+	return &Usecase{trips: trips, history: history, tx: tx, metrics: metrics, now: now}
 }
 
 func (uc *Usecase) Finish(ctx context.Context, tripID string) (*trip.Trip, error) {
@@ -52,6 +59,7 @@ func (uc *Usecase) Finish(ctx context.Context, tripID string) (*trip.Trip, error
 	if err != nil {
 		return nil, err
 	}
+	uc.metrics.TripCompleted(ctx)
 
 	return t, nil
 }
