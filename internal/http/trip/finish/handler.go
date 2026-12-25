@@ -24,6 +24,12 @@ func (h *Handler) FinishTrip(w http.ResponseWriter, r *http.Request, tripId api.
 		return
 	}
 
+	h.logger.InfoContext(
+		r.Context(),
+		"trip completed",
+		slog.String("trip_id", t.ID),
+	)
+
 	tripDTO, err := response.ToAPITrip(t)
 	if err != nil {
 		response.WriteError(w, r, h.logger, err)

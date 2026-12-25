@@ -11,6 +11,7 @@ import (
 
 	"github.com/swokeqq/tripngo.git/internal/config"
 	"github.com/swokeqq/tripngo.git/internal/container"
+	"github.com/swokeqq/tripngo.git/internal/infra/logging"
 )
 
 func main() {
@@ -19,7 +20,12 @@ func main() {
 		slog.Error("config error", slog.Any("error", err))
 		os.Exit(1)
 	}
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel}))
+	jsonHandler := slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel})
+	traceHandler := logging.NewTraceHandler(jsonHandler)
+
+	logger := slog.New(traceHandler).With(
+		slog.String("service", "trip-service"),
+	)
 	slog.SetDefault(logger)
 
 	if err := run(cfg, logger); err != nil {

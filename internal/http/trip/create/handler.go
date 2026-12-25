@@ -37,6 +37,12 @@ func (h *Handler) CreateTrip(w http.ResponseWriter, r *http.Request, _ api.Creat
 		return
 	}
 
+	h.logger.InfoContext(
+		r.Context(),
+		"trip created",
+		slog.String("trip_id", t.ID),
+	)
+
 	tripDTO, err := response.ToAPITrip(t)
 	if err != nil {
 		response.WriteError(w, r, h.logger, err)

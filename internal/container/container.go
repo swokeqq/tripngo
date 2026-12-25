@@ -107,6 +107,7 @@ func New(ctx context.Context, cfg *config.Config, logger *slog.Logger) (*Contain
 	r := chi.NewRouter()
 
 	r.Use(middleware.Tracing(tel.TracerProvider, tel.MeterProvider))
+	r.Use(middleware.Logging(logger))
 	r.Use(otelhttp.RouteMiddleware)
 
 	api.HandlerWithOptions(apiSrv, api.ChiServerOptions{
