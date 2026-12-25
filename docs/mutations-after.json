@@ -1,0 +1,727 @@
+{
+  "schema_version": 1,
+  "go_module": "github.com/swokeqq/tripngo.git",
+  "files": [
+    {
+      "file_name": "domain/trip/trip.go",
+      "mutations": [
+        {
+          "id": "internal/domain/trip/trip.go:New:CONDITIONALS_NEGATION#2",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "New",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\tif driverID == \"\" {",
+          "mutated": "\tif driverID != \"\" {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.168141952,
+          "timeout_used": 5,
+          "line": 47,
+          "column": 14,
+          "end_line": 47,
+          "end_column": 16
+        },
+        {
+          "id": "internal/domain/trip/trip.go:New:CONDITIONALS_NEGATION#1",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "New",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\tif userID == \"\" {",
+          "mutated": "\tif userID != \"\" {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.179788851,
+          "timeout_used": 5,
+          "line": 44,
+          "column": 12,
+          "end_line": 44,
+          "end_column": 14
+        },
+        {
+          "id": "internal/domain/trip/trip.go:New:CONDITIONALS_NEGATION#3",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "New",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\tif err := validateCoordinates(\"start_point\", startPoint); err != nil {",
+          "mutated": "\tif err := validateCoordinates(\"start_point\", startPoint); err == nil {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.184353857,
+          "timeout_used": 5,
+          "line": 50,
+          "column": 64,
+          "end_line": 50,
+          "end_column": 66
+        },
+        {
+          "id": "internal/domain/trip/trip.go:New:CONDITIONALS_NEGATION#4",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "New",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\tif err := validateCoordinates(\"end_point\", endPoint); err != nil {",
+          "mutated": "\tif err := validateCoordinates(\"end_point\", endPoint); err == nil {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.193308229,
+          "timeout_used": 5,
+          "line": 54,
+          "column": 60,
+          "end_line": 54,
+          "end_column": 62
+        },
+        {
+          "id": "internal/domain/trip/trip.go:New:CONDITIONALS_BOUNDARY#1",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "New",
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "KILLED",
+          "original": "\tif price < 0 {",
+          "mutated": "\tif price <= 0 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.19080221,
+          "timeout_used": 5,
+          "line": 58,
+          "column": 11,
+          "end_line": 58,
+          "end_column": 12
+        },
+        {
+          "id": "internal/domain/trip/trip.go:New:CONDITIONALS_NEGATION#5",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "New",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\tif price < 0 {",
+          "mutated": "\tif price >= 0 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.186669296,
+          "timeout_used": 5,
+          "line": 58,
+          "column": 11,
+          "end_line": 58,
+          "end_column": 12
+        },
+        {
+          "id": "internal/domain/trip/trip.go:validateCoordinates:INVERT_LOGICAL#1",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "validateCoordinates",
+          "type": "INVERT_LOGICAL",
+          "status": "KILLED",
+          "original": "\tif coordinates.Latitude > 90 || coordinates.Latitude < -90 {",
+          "mutated": "\tif coordinates.Latitude > 90 && coordinates.Latitude < -90 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.176110629,
+          "timeout_used": 5,
+          "line": 78,
+          "column": 31,
+          "end_line": 78,
+          "end_column": 33
+        },
+        {
+          "id": "internal/domain/trip/trip.go:validateCoordinates:CONDITIONALS_BOUNDARY#1",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "validateCoordinates",
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "KILLED",
+          "original": "\tif coordinates.Latitude > 90 || coordinates.Latitude < -90 {",
+          "mutated": "\tif coordinates.Latitude >= 90 || coordinates.Latitude < -90 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.167790542,
+          "timeout_used": 5,
+          "line": 78,
+          "column": 26,
+          "end_line": 78,
+          "end_column": 27
+        },
+        {
+          "id": "internal/domain/trip/trip.go:validateCoordinates:CONDITIONALS_NEGATION#1",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "validateCoordinates",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\tif coordinates.Latitude > 90 || coordinates.Latitude < -90 {",
+          "mutated": "\tif coordinates.Latitude <= 90 || coordinates.Latitude < -90 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.1672973,
+          "timeout_used": 5,
+          "line": 78,
+          "column": 26,
+          "end_line": 78,
+          "end_column": 27
+        },
+        {
+          "id": "internal/domain/trip/trip.go:validateCoordinates:CONDITIONALS_NEGATION#2",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "validateCoordinates",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\tif coordinates.Latitude > 90 || coordinates.Latitude < -90 {",
+          "mutated": "\tif coordinates.Latitude > 90 || coordinates.Latitude >= -90 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.188104995,
+          "timeout_used": 5,
+          "line": 78,
+          "column": 55,
+          "end_line": 78,
+          "end_column": 56
+        },
+        {
+          "id": "internal/domain/trip/trip.go:validateCoordinates:INVERT_NEGATIVES#1",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "validateCoordinates",
+          "type": "INVERT_NEGATIVES",
+          "status": "KILLED",
+          "original": "\tif coordinates.Latitude > 90 || coordinates.Latitude < -90 {",
+          "mutated": "\tif coordinates.Latitude > 90 || coordinates.Latitude < +90 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.189971394,
+          "timeout_used": 5,
+          "line": 78,
+          "column": 57,
+          "end_line": 78,
+          "end_column": 58
+        },
+        {
+          "id": "internal/domain/trip/trip.go:validateCoordinates:CONDITIONALS_BOUNDARY#2",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "validateCoordinates",
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "KILLED",
+          "original": "\tif coordinates.Latitude > 90 || coordinates.Latitude < -90 {",
+          "mutated": "\tif coordinates.Latitude > 90 || coordinates.Latitude <= -90 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.198145297,
+          "timeout_used": 5,
+          "line": 78,
+          "column": 55,
+          "end_line": 78,
+          "end_column": 56
+        },
+        {
+          "id": "internal/domain/trip/trip.go:validateCoordinates:INVERT_LOGICAL#2",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "validateCoordinates",
+          "type": "INVERT_LOGICAL",
+          "status": "KILLED",
+          "original": "\tif coordinates.Longitude > 180 || coordinates.Longitude < -180 {",
+          "mutated": "\tif coordinates.Longitude > 180 && coordinates.Longitude < -180 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.17234993,
+          "timeout_used": 5,
+          "line": 81,
+          "column": 33,
+          "end_line": 81,
+          "end_column": 35
+        },
+        {
+          "id": "internal/domain/trip/trip.go:validateCoordinates:CONDITIONALS_BOUNDARY#3",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "validateCoordinates",
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "KILLED",
+          "original": "\tif coordinates.Longitude > 180 || coordinates.Longitude < -180 {",
+          "mutated": "\tif coordinates.Longitude >= 180 || coordinates.Longitude < -180 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.174997329,
+          "timeout_used": 5,
+          "line": 81,
+          "column": 27,
+          "end_line": 81,
+          "end_column": 28
+        },
+        {
+          "id": "internal/domain/trip/trip.go:validateCoordinates:CONDITIONALS_NEGATION#3",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "validateCoordinates",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\tif coordinates.Longitude > 180 || coordinates.Longitude < -180 {",
+          "mutated": "\tif coordinates.Longitude <= 180 || coordinates.Longitude < -180 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.173215273,
+          "timeout_used": 5,
+          "line": 81,
+          "column": 27,
+          "end_line": 81,
+          "end_column": 28
+        },
+        {
+          "id": "internal/domain/trip/trip.go:validateCoordinates:CONDITIONALS_NEGATION#4",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "validateCoordinates",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\tif coordinates.Longitude > 180 || coordinates.Longitude < -180 {",
+          "mutated": "\tif coordinates.Longitude > 180 || coordinates.Longitude >= -180 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.179644844,
+          "timeout_used": 5,
+          "line": 81,
+          "column": 58,
+          "end_line": 81,
+          "end_column": 59
+        },
+        {
+          "id": "internal/domain/trip/trip.go:validateCoordinates:CONDITIONALS_BOUNDARY#4",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "validateCoordinates",
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "KILLED",
+          "original": "\tif coordinates.Longitude > 180 || coordinates.Longitude < -180 {",
+          "mutated": "\tif coordinates.Longitude > 180 || coordinates.Longitude <= -180 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip"
+          ],
+          "elapsed": 0.185397134,
+          "timeout_used": 5,
+          "line": 81,
+          "column": 58,
+          "end_line": 81,
+          "end_column": 59
+        },
+        {
+          "id": "internal/domain/trip/trip.go:validateCoordinates:INVERT_NEGATIVES#2",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "validateCoordinates",
+          "type": "INVERT_NEGATIVES",
+          "status": "KILLED",
+          "original": "\tif coordinates.Longitude > 180 || coordinates.Longitude < -180 {",
+          "mutated": "\tif coordinates.Longitude > 180 || coordinates.Longitude < +180 {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestNewTrip",
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "elapsed": 0.191324429,
+          "timeout_used": 5,
+          "line": 81,
+          "column": 60,
+          "end_line": 81,
+          "end_column": 61
+        },
+        {
+          "id": "internal/domain/trip/trip.go:Trip.Finish:CONDITIONALS_NEGATION#1",
+          "package": "github.com/swokeqq/tripngo.git/internal/domain/trip",
+          "function": "Trip.Finish",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\tif t.Status != StatusActive {",
+          "mutated": "\tif t.Status == StatusActive {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/domain/trip.TestTripFinish"
+          ],
+          "elapsed": 0.189258006,
+          "timeout_used": 5,
+          "line": 89,
+          "column": 14,
+          "end_line": 89,
+          "end_column": 16
+        }
+      ]
+    },
+    {
+      "file_name": "usecase/trip/create/usecase.go",
+      "mutations": [
+        {
+          "id": "internal/usecase/trip/create/usecase.go:Usecase.Create:CONDITIONALS_NEGATION#1",
+          "package": "github.com/swokeqq/tripngo.git/internal/usecase/trip/create",
+          "function": "Usecase.Create",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\tif err != nil {",
+          "mutated": "\tif err == nil {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/create.TestCreate_DriverBusy",
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/create.TestCreate_HistoryErr",
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/create.TestCreate_Success"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/create.TestCreate_Success"
+          ],
+          "elapsed": 0.203106956,
+          "timeout_used": 5,
+          "line": 40,
+          "column": 9,
+          "end_line": 40,
+          "end_column": 11
+        },
+        {
+          "id": "internal/usecase/trip/create/usecase.go:Usecase.Create:CONDITIONALS_NEGATION#2",
+          "package": "github.com/swokeqq/tripngo.git/internal/usecase/trip/create",
+          "function": "Usecase.Create",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\t\tif saveErr := uc.trips.Save(ctx, t); saveErr != nil {",
+          "mutated": "\t\tif saveErr := uc.trips.Save(ctx, t); saveErr == nil {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/create.TestCreate_DriverBusy",
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/create.TestCreate_HistoryErr",
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/create.TestCreate_Success"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/create.TestCreate_Success"
+          ],
+          "elapsed": 0.196669052,
+          "timeout_used": 5,
+          "line": 45,
+          "column": 48,
+          "end_line": 45,
+          "end_column": 50
+        },
+        {
+          "id": "internal/usecase/trip/create/usecase.go:Usecase.Create:CONDITIONALS_NEGATION#3",
+          "package": "github.com/swokeqq/tripngo.git/internal/usecase/trip/create",
+          "function": "Usecase.Create",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\t\t}); addErr != nil {",
+          "mutated": "\t\t}); addErr == nil {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/create.TestCreate_HistoryErr",
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/create.TestCreate_Success"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/create.TestCreate_Success"
+          ],
+          "elapsed": 0.205814502,
+          "timeout_used": 5,
+          "line": 50,
+          "column": 14,
+          "end_line": 50,
+          "end_column": 16
+        },
+        {
+          "id": "internal/usecase/trip/create/usecase.go:Usecase.Create:CONDITIONALS_NEGATION#4",
+          "package": "github.com/swokeqq/tripngo.git/internal/usecase/trip/create",
+          "function": "Usecase.Create",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\t}); err != nil {",
+          "mutated": "\t}); err == nil {",
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/create.TestCreate_Success"
+          ],
+          "elapsed": 0.206509581,
+          "timeout_used": 5,
+          "line": 54,
+          "column": 10,
+          "end_line": 54,
+          "end_column": 12
+        }
+      ]
+    },
+    {
+      "file_name": "usecase/trip/finish/usecase.go",
+      "mutations": [
+        {
+          "id": "internal/usecase/trip/finish/usecase.go:Usecase.Finish:CONDITIONALS_NEGATION#1",
+          "package": "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish",
+          "function": "Usecase.Finish",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\t\tif getErr != nil {",
+          "mutated": "\t\tif getErr == nil {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_AlreadyComplete",
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_Success"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_Success"
+          ],
+          "elapsed": 0.205274285,
+          "timeout_used": 5,
+          "line": 37,
+          "column": 13,
+          "end_line": 37,
+          "end_column": 15
+        },
+        {
+          "id": "internal/usecase/trip/finish/usecase.go:Usecase.Finish:CONDITIONALS_NEGATION#2",
+          "package": "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish",
+          "function": "Usecase.Finish",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\t\tif finErr := t.Finish(now); finErr != nil {",
+          "mutated": "\t\tif finErr := t.Finish(now); finErr == nil {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_AlreadyComplete",
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_Success"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_Success"
+          ],
+          "elapsed": 0.205751975,
+          "timeout_used": 5,
+          "line": 42,
+          "column": 38,
+          "end_line": 42,
+          "end_column": 40
+        },
+        {
+          "id": "internal/usecase/trip/finish/usecase.go:Usecase.Finish:CONDITIONALS_NEGATION#3",
+          "package": "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish",
+          "function": "Usecase.Finish",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\t\tif saveErr := uc.trips.Finish(ctx, t); saveErr != nil {",
+          "mutated": "\t\tif saveErr := uc.trips.Finish(ctx, t); saveErr == nil {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_Success"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_Success"
+          ],
+          "elapsed": 0.202124417,
+          "timeout_used": 5,
+          "line": 45,
+          "column": 50,
+          "end_line": 45,
+          "end_column": 52
+        },
+        {
+          "id": "internal/usecase/trip/finish/usecase.go:Usecase.Finish:CONDITIONALS_NEGATION#4",
+          "package": "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish",
+          "function": "Usecase.Finish",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\t\t}); comErr != nil {",
+          "mutated": "\t\t}); comErr == nil {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_Success"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_Success"
+          ],
+          "elapsed": 0.203620021,
+          "timeout_used": 5,
+          "line": 53,
+          "column": 14,
+          "end_line": 53,
+          "end_column": 16
+        },
+        {
+          "id": "internal/usecase/trip/finish/usecase.go:Usecase.Finish:CONDITIONALS_NEGATION#5",
+          "package": "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish",
+          "function": "Usecase.Finish",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\tif err != nil {",
+          "mutated": "\tif err == nil {",
+          "tests_run": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_AlreadyComplete",
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_Success"
+          ],
+          "killed_by": [
+            "github.com/swokeqq/tripngo.git/internal/usecase/trip/finish.TestFinish_Success"
+          ],
+          "elapsed": 0.16213864,
+          "timeout_used": 5,
+          "line": 59,
+          "column": 9,
+          "end_line": 59,
+          "end_column": 11
+        }
+      ]
+    }
+  ],
+  "test_efficacy": 100,
+  "mutations_coverage": 100,
+  "mutants_total": 28,
+  "mutants_killed": 28,
+  "mutants_lived": 0,
+  "mutants_not_viable": 0,
+  "mutants_not_covered": 0,
+  "mutants_timed_out": 0,
+  "mutants_run_timed_out": 0,
+  "mutants_errored": 0,
+  "mutants_flaky": 0,
+  "mutants_skipped": 0,
+  "mutants_runnable": 0,
+  "elapsed_time": 1.8520689479999999,
+  "mutator_statistics": {
+    "conditionals_negation": 19,
+    "conditionals_boundary": 5,
+    "invert_logical": 2,
+    "invert_negatives": 2
+  },
+  "baseline_verified": true,
+  "verdict": {
+    "pass": true,
+    "tested": 28,
+    "matched_files": 3
+  },
+  "test_map": {
+    "tests": 9,
+    "mapped": 9,
+    "reused": 0
+  },
+  "config": {
+    "mutants.arithmetic-base.enabled": true,
+    "mutants.conditionals-boundary.enabled": true,
+    "mutants.conditionals-negation.enabled": true,
+    "mutants.increment-decrement.enabled": true,
+    "mutants.invert-assignments.enabled": true,
+    "mutants.invert-bitwise.enabled": false,
+    "mutants.invert-bwassign.enabled": true,
+    "mutants.invert-logical.enabled": true,
+    "mutants.invert-loopctrl.enabled": false,
+    "mutants.invert-negatives.enabled": true,
+    "mutants.remove-self-assignments.enabled": true,
+    "silent": false,
+    "unleash.cache-dir": "",
+    "unleash.cache-env-ignore": "",
+    "unleash.cache-salt": "",
+    "unleash.ci-output": "",
+    "unleash.compile-allowance": "2m0s",
+    "unleash.confirm-kills": 0,
+    "unleash.coverage-elapsed": "",
+    "unleash.coverage-profile": "",
+    "unleash.coverage-profile-out": "",
+    "unleash.coverpkg": "",
+    "unleash.cross-package": false,
+    "unleash.diff": "",
+    "unleash.dry-run": false,
+    "unleash.exclude-files": [],
+    "unleash.fail-on": "",
+    "unleash.integration": false,
+    "unleash.mutant": "",
+    "unleash.output": "after.json",
+    "unleash.output-diff-statuses": "l",
+    "unleash.output-statuses": "lc",
+    "unleash.retry-timed-out": false,
+    "unleash.schemata": false,
+    "unleash.schemata-build-timeout": "0s",
+    "unleash.tags": "",
+    "unleash.test-cpu": 0,
+    "unleash.test-map-dir": "",
+    "unleash.test-map-workers": 0,
+    "unleash.test-memory-limit": "",
+    "unleash.test-selection": true,
+    "unleash.threshold.efficacy": "0",
+    "unleash.threshold.min-mutants": 0,
+    "unleash.threshold.mutant-coverage": "0",
+    "unleash.threshold.packages": null,
+    "unleash.timeout-coefficient": 0,
+    "unleash.timeout-max": "0s",
+    "unleash.timeout-min": "0s",
+    "unleash.workers": 3
+  },
+  "timeout": 5
+}
