@@ -30,6 +30,9 @@ test:
 	mkdir -p bin
 	go test -race -count=2 -coverprofile=bin/coverage.out ./...
 	go tool cover -func=bin/coverage.out
+	awk '/\/internal\/(domain|usecase)\// { total += $$2; if ($$3 > 0) covered += $$2 } \
+		END { if (!total) exit 1; printf "domain + usecase: %.1f%% (%d/%d)\n", 100*covered/total, covered, total; \
+		if (2*covered < total) exit 1 }' bin/coverage.out
 
 test-integration:
 	go test -race -count=2 -v -tags=integration ./internal/repository/...

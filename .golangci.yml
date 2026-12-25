@@ -57,6 +57,8 @@ linters:
               desc: домен не строит SQL
             - pkg: go.opentelemetry.io/otel
               desc: домен не знает про телеметрию
+            - pkg: github.com/swokeqq/tripngo.git/internal/generated
+              desc: домен не зависит от типов OpenAPI
         usecase:
           files:
             - "**/internal/usecase/**"
@@ -69,6 +71,8 @@ linters:
               desc: usecase работает через интерфейсы, а не через драйвер бд
             - pkg: github.com/Masterminds/squirrel
               desc: usecase не строит SQL
+            - pkg: github.com/swokeqq/tripngo.git/internal/generated
+              desc: usecase не зависит от типов OpenAPI
         http:
           files:
             - "**/internal/http/**"
@@ -122,7 +126,9 @@ formatters:
         - default
         - localmodule
     gofumpt:
-      extra-rules: true
+      extra:
+        group-params: true
+        clothe-returns: true
 
   exclusions:
     generated: lax
