@@ -1,14 +1,13 @@
 package middleware
 
 import (
-	"context"
+	"log/slog"
 	"time"
 )
 
 type requestStateKey struct{}
 
 type requestState struct {
-	ctx   context.Context
-	start time.Time
-	route string
+	logger *slog.Logger
+	start  time.Time
 }

@@ -13,8 +13,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
-	"go.opentelemetry.io/otel/metric/noop"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
 
 	api "github.com/swokeqq/tripngo.git/internal/generated"
@@ -59,14 +62,22 @@ func TestRecover_Panic(t *testing.T) {
 	var logs bytes.Buffer
 	recorder := &spanRecorder{Handler: slog.NewJSONHandler(&logs, nil)}
 	logger := slog.New(recorder)
+	spans := tracetest.NewSpanRecorder()
+	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans))
+	reader := metric.NewManualReader()
+	mp := metric.NewMeterProvider(metric.WithReader(reader))
+	active, err := middleware.Metrics(mp)
+	if err != nil {
+		t.Fatal(err)
+	}
 	router := chi.NewRouter()
 	router.Use(middleware.Recover(logger))
-	router.Use(middleware.Tracing(sdktrace.NewTracerProvider(), noop.NewMeterProvider()))
+	router.Use(middleware.Tracing(tp, mp))
 	router.Use(middleware.Logging(logger))
 	router.Use(otelhttp.RouteMiddleware)
 
 	var span trace.SpanContext
-	router.Get(route, func(_ http.ResponseWriter, r *http.Request) {
+	router.With(active).Get(route, func(_ http.ResponseWriter, r *http.Request) {
 		span = trace.SpanContextFromContext(r.Context())
 		panic(panicMessage)
 	})
@@ -101,6 +112,43 @@ func TestRecover_Panic(t *testing.T) {
 		}
 	}
 	checkPanicLogs(t, &logs, route, panicMessage)
+	ended := spans.Ended()
+	if len(ended) != 1 || ended[0].Status().Code != codes.Error || ended[0].Name() != "GET "+route {
+		t.Fatalf("want one failed span for GET %s, got %v", route, ended)
+	}
+	checkPanicMetrics(t, reader, route)
+}
+
+func checkPanicMetrics(t *testing.T, reader *metric.ManualReader, route string) {
+	t.Helper()
+	var data metricdata.ResourceMetrics
+	if err := reader.Collect(t.Context(), &data); err != nil {
+		t.Fatal(err)
+	}
+	var requests uint64
+	var active []int64
+	for _, scope := range data.ScopeMetrics {
+		for _, m := range scope.Metrics {
+			switch m.Name {
+			case "http.server.request.duration":
+				for _, p := range m.Data.(metricdata.Histogram[float64]).DataPoints {
+					path, _ := p.Attributes.Value("http.route")
+					status, _ := p.Attributes.Value("http.response.status_code")
+					if path.AsString() != route || status.AsInt64() != http.StatusInternalServerError {
+						t.Errorf("unexpected HTTP attributes: %v", p.Attributes)
+					}
+					requests += p.Count
+				}
+			case "http.server.active_requests":
+				for _, p := range m.Data.(metricdata.Sum[int64]).DataPoints {
+					active = append(active, p.Value)
+				}
+			}
+		}
+	}
+	if requests != 1 || len(active) != 1 || active[0] != 0 {
+		t.Errorf("want one completed request and zero active, got %d and %v", requests, active)
+	}
 }
 
 func checkPanicLogs(t *testing.T, logs io.Reader, route, panicMessage string) {
