@@ -24,18 +24,30 @@ func WriteJSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-func WriteError(w http.ResponseWriter, r *http.Request, logger *slog.Logger, err error) {
-	status, p := domainerror.Problem(err)
+func WriteProblem(w http.ResponseWriter, r *http.Request, err error) {
+	status, problem := domainerror.Problem(err)
+
 	path := r.URL.Path
-	p.Instance = &path
-	if status == http.StatusInternalServerError {
-		logger.ErrorContext(r.Context(), "request failed",
-			slog.String("path", r.URL.Path), slog.Any("error", err))
-	}
+	problem.Instance = &path
+
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(status)
 
-	_ = json.NewEncoder(w).Encode(p)
+	_ = json.NewEncoder(w).Encode(problem)
+}
+
+func WriteError(w http.ResponseWriter, r *http.Request, logger *slog.Logger, err error) {
+	status, _ := domainerror.Problem(err)
+
+	if status == http.StatusInternalServerError {
+		logger.ErrorContext(
+			r.Context(),
+			"request failed",
+			slog.Any("error", err),
+		)
+	}
+
+	WriteProblem(w, r, err)
 }
 
 func DecodeJSON(w http.ResponseWriter, r *http.Request, v any) error {
