@@ -30,6 +30,8 @@ import (
 	getuc "github.com/swokeqq/tripngo.git/internal/usecase/trip/get"
 )
 
+const telemetryShutdownTimeout = 2 * time.Second
+
 type Container struct {
 	httpServer *http.Server
 	dbPool     *pgxpool.Pool
@@ -43,48 +45,30 @@ func New(ctx context.Context, cfg *config.Config, logger *slog.Logger) (*Contain
 		return nil, fmt.Errorf("initialize telemetry: %w", err)
 	}
 
-	metricsMiddleware, err := middleware.Metrics(tel.MeterProvider)
-	if err != nil {
+	cleanup := func(cause error) error {
 		cleanupCtx, cancel := context.WithTimeout(
 			context.WithoutCancel(ctx),
-			cfg.ShutdownTimeout,
+			min(cfg.ShutdownTimeout, telemetryShutdownTimeout),
 		)
 		defer cancel()
+		return errors.Join(cause, tel.Shutdown(cleanupCtx))
+	}
 
-		return nil, errors.Join(
-			fmt.Errorf("initialize metrics middleware: %w", err),
-			tel.Shutdown(cleanupCtx),
-		)
+	metricsMiddleware, err := middleware.Metrics(tel.MeterProvider)
+	if err != nil {
+		return nil, cleanup(fmt.Errorf("initialize metrics middleware: %w", err))
 	}
 
 	tripMetrics, err := telemetry.NewTripMetrics(tel.MeterProvider)
 	if err != nil {
-		cleanupCtx, cancel := context.WithTimeout(
-			context.WithoutCancel(ctx),
-			cfg.ShutdownTimeout,
-		)
-		defer cancel()
-
-		return nil, errors.Join(
-			fmt.Errorf("initialize trip metrics: %w", err),
-			tel.Shutdown(cleanupCtx),
-		)
+		return nil, cleanup(fmt.Errorf("initialize trip metrics: %w", err))
 	}
 
 	dbTracer := postgres.NewTracer(tel.TracerProvider, tel.MeterProvider)
 
 	dbPool, err := postgres.NewPool(ctx, cfg.Database, dbTracer)
 	if err != nil {
-		cleanupCtx, cancel := context.WithTimeout(
-			context.WithoutCancel(ctx),
-			cfg.ShutdownTimeout,
-		)
-		defer cancel()
-
-		return nil, errors.Join(
-			fmt.Errorf("initializing postgresql pool: %w", err),
-			tel.Shutdown(cleanupCtx),
-		)
+		return nil, cleanup(fmt.Errorf("initializing postgresql pool: %w", err))
 	}
 
 	txManager := transaction.NewTxManager(dbPool)
@@ -144,17 +128,37 @@ func (c *Container) Run() error {
 
 func (c *Container) Stop(ctx context.Context) error {
 	c.logger.Info("stopping HTTP server...")
-	httpErr := c.httpServer.Shutdown(ctx)
-	c.dbPool.Close()
-	c.logger.Info("postgresql pool closed successfully")
 
-	telErr := c.telemetry.Shutdown(ctx)
-	if telErr != nil {
-		telErr = fmt.Errorf("telemetry shutdown: %w", telErr)
+	httpErr := c.httpServer.Shutdown(ctx)
+
+	// pgxpool.Close waits for borrowed connections even after HTTP shutdown
+	// times out. Don't let a stuck request extend the process deadline.
+	poolClosed := make(chan struct{})
+	go func() {
+		c.dbPool.Close()
+		close(poolClosed)
+	}()
+	var poolErr error
+	select {
+	case <-poolClosed:
+		c.logger.Info("postgresql pool closed successfully")
+	case <-ctx.Done():
+		poolErr = fmt.Errorf("postgresql pool shutdown: %w", ctx.Err())
 	}
+
+	telCtx, cancel := context.WithTimeout(ctx, telemetryShutdownTimeout)
+	defer cancel()
+
+	if err := c.telemetry.Shutdown(telCtx); err != nil {
+		c.logger.Warn(
+			"telemetry shutdown failed",
+			slog.Any("error", err),
+		)
+	}
+
 	if httpErr != nil {
 		httpErr = fmt.Errorf("http server shutdown failed: %w", httpErr)
 	}
 
-	return errors.Join(httpErr, telErr)
+	return errors.Join(httpErr, poolErr)
 }
