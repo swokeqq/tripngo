@@ -114,6 +114,30 @@ func TestNewTrip(t *testing.T) {
 		},
 
 		{
+			name: "south pole is valid",
+			id:   validID, userID: validUserID, driverID: validDriverID,
+			startPoint: trip.Coordinates{Latitude: -90},
+			endPoint:   validEndCoords,
+			price:      240,
+			at:         createdAt,
+		},
+		{
+			name: "positive antimeridian is valid",
+			id:   validID, userID: validUserID, driverID: validDriverID,
+			startPoint: trip.Coordinates{Longitude: 180},
+			endPoint:   validEndCoords,
+			price:      240,
+			at:         createdAt,
+		},
+		{
+			name: "negative antimeridian is valid",
+			id:   validID, userID: validUserID, driverID: validDriverID,
+			startPoint: validStartCoords,
+			endPoint:   trip.Coordinates{Longitude: -180},
+			price:      240,
+			at:         createdAt,
+		},
+		{
 			name: "free trip",
 			id:   validID, userID: validUserID, driverID: validDriverID,
 			startPoint: validStartCoords,
