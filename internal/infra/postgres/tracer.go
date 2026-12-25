@@ -37,7 +37,7 @@ func NewTracer(tp trace.TracerProvider, mp metric.MeterProvider) *Tracer {
 	newTracer := func(table string) *otelpgx.Tracer {
 		opts := []otelpgx.Option{
 			otelpgx.WithTracerProvider(tp),
-			otelpgx.WithMeterProvider(mp),
+			otelpgx.WithMeterProvider(dbMeterProvider{mp}),
 			otelpgx.WithMetricOperationName(otelpgx.SQLOperationName),
 		}
 
@@ -102,8 +102,7 @@ func (t *Tracer) tracerFromContext(ctx context.Context) *otelpgx.Tracer {
 }
 
 func (t *Tracer) TraceQueryEnd(ctx context.Context, conn *pgx.Conn, data pgx.TraceQueryEndData) {
-	setErrorType(ctx, data.Err)
-
+	ctx = withErrorType(ctx, data.Err)
 	t.tracerFromContext(ctx).TraceQueryEnd(ctx, conn, data)
 }
 
@@ -116,19 +115,13 @@ func (t *Tracer) TracePrepareStart(ctx context.Context, conn *pgx.Conn, data pgx
 }
 
 func (t *Tracer) TracePrepareEnd(ctx context.Context, conn *pgx.Conn, data pgx.TracePrepareEndData) {
-	setErrorType(ctx, data.Err)
-
+	ctx = withErrorType(ctx, data.Err)
 	t.tracerFromContext(ctx).TracePrepareEnd(ctx, conn, data)
 }
 
-func setErrorType(ctx context.Context, err error) {
+func withErrorType(ctx context.Context, err error) context.Context {
 	if err == nil || errors.Is(err, pgx.ErrNoRows) {
-		return
-	}
-
-	span := trace.SpanFromContext(ctx)
-	if !span.IsRecording() {
-		return
+		return ctx
 	}
 
 	errorType := fmt.Sprintf("%T", err)
@@ -138,5 +131,8 @@ func setErrorType(ctx context.Context, err error) {
 		errorType = pgErr.Code
 	}
 
-	span.SetAttributes(attribute.String("error.type", errorType))
+	attr := attribute.String("error.type", errorType)
+	trace.SpanFromContext(ctx).SetAttributes(attr)
+	// Metrics are collected even when the parent span was not sampled.
+	return context.WithValue(ctx, dbErrorKey{}, attr)
 }
